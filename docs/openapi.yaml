@@ -1,0 +1,122 @@
+openapi: 3.0.3
+info:
+  title: Mini CRM API
+  version: 1.0.0
+servers:
+  - url: http://localhost:8000
+paths:
+  /api/tickets:
+    post:
+      summary: Create ticket
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - name
+                - email
+                - phone
+                - subject
+                - body
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                phone:
+                  type: string
+                  example: "+1234567890"
+                subject:
+                  type: string
+                body:
+                  type: string
+                attachments:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        "201":
+          description: Ticket created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ticket"
+        "422":
+          description: Validation error
+  /api/tickets/statistics:
+    get:
+      summary: Ticket statistics (day, week, month)
+      responses:
+        "200":
+          description: Statistics summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TicketStatistics"
+components:
+  schemas:
+    TicketStatistics:
+      type: object
+      properties:
+        day:
+          type: integer
+          example: 2
+        week:
+          type: integer
+          example: 7
+        month:
+          type: integer
+          example: 18
+    Ticket:
+      type: object
+      properties:
+        id:
+          type: integer
+        subject:
+          type: string
+        body:
+          type: string
+        status:
+          type: string
+          enum: [new, in_progress, processed]
+        manager_response_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        customer:
+          $ref: "#/components/schemas/Customer"
+        attachments:
+          type: array
+          items:
+            $ref: "#/components/schemas/TicketAttachment"
+    Customer:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+    TicketAttachment:
+      type: object
+      properties:
+        id:
+          type: integer
+        original_name:
+          type: string
+        mime_type:
+          type: string
+        size:
+          type: integer
+        url:
+          type: string
